@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AI Digest — Subscribe</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: #f3f4f6; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; }
+    .card { background: #fff; padding: 36px; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,.06); max-width: 400px; width: 90%; text-align: center; }
+    h2 { margin: 0 0 8px; color: #111827; }
+    p { color: #6b7280; font-size: 14px; margin: 0 0 20px; }
+    input[type="email"] { width: 100%; box-sizing: border-box; padding: 11px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 15px; margin-bottom: 14px; }
+    .options { display: flex; justify-content: center; gap: 16px; margin-bottom: 18px; font-size: 14px; color: #374151; }
+    button { width: 100%; padding: 11px; background: #2563eb; color: #fff; border: none; border-radius: 8px; font-size: 15px; font-weight: 600; cursor: pointer; }
+    button:disabled { opacity: .6; }
+    #msg { margin-top: 16px; font-size: 14px; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>AI Digest</h2>
+    <p>Curated AI breakthroughs & tools delivered to your inbox.</p>
+    <form id="form">
+      <input id="email" type="email" placeholder="you@example.com" required />
+      <div class="options">
+        <label><input type="radio" name="freq" value="alternate" checked /> Alternate Day</label>
+        <label><input type="radio" name="freq" value="weekly" /> Weekly</label>
+      </div>
+      <button id="btn" type="submit">Subscribe</button>
+    </form>
+    <div id="msg"></div>
+  </div>
+  <script>
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycby8nvyUAgVDUMYIvcER0PqHrkk_RpBLiq62jI9FCFFtp7WyRiOKRU9dNdLLK290qeAo/exec";
+    document.getElementById("form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById("btn");
+      const msg = document.getElementById("msg");
+      btn.disabled = true;
+      btn.textContent = "Subscribing...";
+      try {
+        const res = await fetch(SCRIPT_URL, {
+          method: "POST",
+          body: JSON.stringify({
+            email: document.getElementById("email").value,
+            frequency: document.querySelector('input[name="freq"]:checked').value
+          })
+        });
+        const data = await res.json();
+        msg.style.color = data.ok ? "#16a34a" : "#dc2626";
+        msg.textContent = data.message;
+        if (data.ok) document.getElementById("form").style.display = "none";
+      } catch {
+        msg.style.color = "#dc2626";
+        msg.textContent = "Network error. Please try again.";
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Subscribe";
+      }
+    });
+  </script>
+</body>
+</html>
