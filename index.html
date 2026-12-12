@@ -5,54 +5,167 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>AI Digest — Subscribe</title>
   <style>
-    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: #f3f4f6; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; }
-    .card { background: #fff; padding: 36px; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,.06); max-width: 400px; width: 90%; text-align: center; }
-    h2 { margin: 0 0 8px; color: #111827; }
-    p { color: #6b7280; font-size: 14px; margin: 0 0 20px; }
-    input[type="email"] { width: 100%; box-sizing: border-box; padding: 11px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 15px; margin-bottom: 14px; }
-    .options { display: flex; justify-content: center; gap: 16px; margin-bottom: 18px; font-size: 14px; color: #374151; }
-    button { width: 100%; padding: 11px; background: #2563eb; color: #fff; border: none; border-radius: 8px; font-size: 15px; font-weight: 600; cursor: pointer; }
-    button:disabled { opacity: .6; }
-    #msg { margin-top: 16px; font-size: 14px; font-weight: 600; }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: #f3f4f6;
+      color: #111827;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+      padding: 16px;
+    }
+    .card {
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      padding: 40px 32px;
+      border-radius: 14px;
+      box-shadow: 0 4px 24px rgba(0, 0, 0, 0.06);
+      max-width: 420px;
+      width: 100%;
+      text-align: center;
+    }
+    .tag {
+      color: #2563eb;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+    h1 {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 28px;
+      margin: 0 0 10px;
+      color: #111827;
+    }
+    p.subtitle {
+      color: #4b5563;
+      font-size: 15px;
+      line-height: 1.5;
+      margin: 0 0 24px;
+    }
+    input[type="email"] {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      font-size: 15px;
+      margin-bottom: 16px;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    input[type="email"]:focus {
+      border-color: #2563eb;
+    }
+    .options {
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      margin-bottom: 20px;
+      font-size: 14px;
+      color: #374151;
+    }
+    .options label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+    button {
+      width: 100%;
+      padding: 12px;
+      background: #2563eb;
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    button:hover {
+      background: #1d4ed8;
+    }
+    button:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+    #msg {
+      margin-top: 18px;
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 1.5;
+    }
   </style>
 </head>
 <body>
   <div class="card">
-    <h2>AI Digest</h2>
-    <p>Curated AI breakthroughs & tools delivered to your inbox.</p>
+    <div class="tag">Knowledge · Productivity · Creativity</div>
+    <h1>AI Digest</h1>
+    <p class="subtitle">Curated AI breakthroughs, tools, and practical insights delivered straight to your inbox.</p>
+
     <form id="form">
       <input id="email" type="email" placeholder="you@example.com" required />
+
       <div class="options">
-        <label><input type="radio" name="freq" value="alternate" checked /> Alternate Day</label>
-        <label><input type="radio" name="freq" value="weekly" /> Weekly</label>
+        <label>
+          <input type="radio" name="freq" value="alternate" checked />
+          Alternate Day
+        </label>
+        <label>
+          <input type="radio" name="freq" value="weekly" />
+          Weekly Digest
+        </label>
       </div>
+
       <button id="btn" type="submit">Subscribe</button>
     </form>
+
     <div id="msg"></div>
   </div>
+
   <script>
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycby8nvyUAgVDUMYIvcER0PqHrkk_RpBLiq62jI9FCFFtp7WyRiOKRU9dNdLLK290qeAo/exec";
+
     document.getElementById("form").addEventListener("submit", async (e) => {
       e.preventDefault();
       const btn = document.getElementById("btn");
       const msg = document.getElementById("msg");
+
       btn.disabled = true;
       btn.textContent = "Subscribing...";
+      msg.textContent = "";
+
       try {
         const res = await fetch(SCRIPT_URL, {
           method: "POST",
+          redirect: "follow",
+          headers: {
+            "Content-Type": "text/plain;charset=utf-8"
+          },
           body: JSON.stringify({
             email: document.getElementById("email").value,
             frequency: document.querySelector('input[name="freq"]:checked').value
           })
         });
-        const data = await res.json();
+
+        const text = await res.text();
+        const data = JSON.parse(text);
+
         msg.style.color = data.ok ? "#16a34a" : "#dc2626";
         msg.textContent = data.message;
-        if (data.ok) document.getElementById("form").style.display = "none";
-      } catch {
+
+        if (data.ok) {
+          document.getElementById("form").style.display = "none";
+        }
+      } catch (err) {
         msg.style.color = "#dc2626";
-        msg.textContent = "Network error. Please try again.";
+        msg.textContent = "Network error: " + err.message;
       } finally {
         btn.disabled = false;
         btn.textContent = "Subscribe";
